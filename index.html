@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Novo Eu 2027 · Diário de prática</title>
+<meta name="description" content="Diário online para reconhecer padrões antigos, voltar ao coração e ensaiar quem você quer ser em 2027.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%231F1B3A'/><circle cx='50' cy='50' r='16' fill='%23E8BC63'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{
+  --dark:#1F1B3A; --light:#F7F3EC; --paper:#FFFCF6; --line:#E4DACB;
+  --ink:#1F1B3A; --muted:#4E4A62; --accent:#9C4F2B; --gold:#E8BC63; --lilac:#CFC8E6;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--light);color:var(--ink);font:17px/1.55 'Nunito Sans',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'EB Garamond',Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,6vw,60px)}
+h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:8px}
+h3{font-size:26px;margin:0 0 6px}
+p{margin:0 0 12px;color:var(--muted)}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+
+/* Header + nav */
+header.top{background:var(--dark);color:var(--light);position:sticky;top:0;z-index:20}
+.top-inner{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:600;white-space:nowrap}
+.brand i{display:block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,var(--gold) 0 30%,transparent 31%),var(--dark);box-shadow:0 0 0 2px var(--gold)}
+.saved{margin-left:auto;font-size:13px;color:var(--lilac);opacity:0;transition:opacity .3s}
+.saved.on{opacity:1}
+nav.tabs{max-width:980px;margin:0 auto;padding:0 12px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--lilac);font-size:15px;font-weight:600;padding:8px 14px;border-radius:999px}
+nav.tabs a.active{background:var(--gold);color:var(--dark)}
+.progress{height:4px;background:#2B2650}
+.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+main{max-width:980px;margin:0 auto;padding:36px 20px 80px}
+section.page{display:none}
+section.page.active{display:block;animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.intro{margin:0 0 28px}
+.intro p{font-size:18px;max-width:720px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:0 0 20px}
+.card.dark{background:var(--dark);border-color:var(--dark);color:var(--light)}
+.card.dark p{color:var(--lilac)}
+.card.dark .eyebrow{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+
+label.f{display:block;font-weight:700;font-size:15px;margin:14px 0 6px;color:var(--ink)}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=date],textarea,select{
+  width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9C4F2B22}
+.hint{font-size:14px;color:var(--muted);background:#F1EADD;border-radius:10px;padding:10px 14px;margin:12px 0 0}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:700;background:var(--dark);color:var(--light)}
+.btn.gold{background:var(--gold);color:var(--dark)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Ladder */
+.ladder{display:flex;flex-direction:column;gap:4px}
+.lvl{display:flex;align-items:baseline;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink)}
+.lvl b{width:150px;flex:none}
+.lvl span{font-size:14px;color:var(--muted)}
+.lvl.sel{background:var(--dark);border-color:var(--dark);color:var(--light)}
+.lvl.sel span{color:var(--lilac)}
+.turn{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-align:center;padding:6px 0;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:6px 0}
+
+/* Table-ish areas */
+.area{border-top:1px solid var(--line);padding:16px 0}
+.area:first-of-type{border-top:0;padding-top:0}
+.area h3{font-size:24px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:720px){.checks{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.check input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+
+/* Joy cards */
+.joy{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.joy{grid-template-columns:1fr 1fr}}
+.joy .jc{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:14px}
+.joy .jc .eyebrow{font-size:11px;margin-bottom:6px}
+.joy textarea{min-height:64px;font-size:15px}
+
+/* Tracker */
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.day{width:38px;text-align:center;font-size:12px;color:var(--muted)}
+.day i{display:block;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;border:1px solid var(--line);background:#fff}
+.day i.p1{background:#F6E3B8}.day i.p2{background:#EFCB7E}.day i.p3{background:#E8BC63}.day i.p4{background:var(--accent)}
+
+/* Practice modal */
+.modal{position:fixed;inset:0;background:var(--dark);color:var(--light);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.modal.open{display:flex}
+.ring{position:relative;width:min(260px,60vw);height:min(260px,60vw);margin:0 auto 28px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .breath{position:absolute;inset:28%;border-radius:50%;background:var(--gold);opacity:.9;animation:breathe 10s ease-in-out infinite;animation-play-state:paused}
+.modal.running .breath{animation-play-state:running}
+@keyframes breathe{0%,100%{transform:scale(.7)}50%{transform:scale(1)}}
+.ring .clock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--dark)}
+.modal .stepno{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.modal .say{color:var(--light);font-family:'EB Garamond',Georgia,serif;font-size:clamp(24px,4vw,36px);line-height:1.3;max-width:720px;min-height:3.9em;margin:0 0 28px}
+.modal .row{justify-content:center}
+.modal .btn.ghost{color:var(--light);border-color:#3E3870}
+.modal .close{position:absolute;top:16px;right:16px}
+
+/* Random card */
+.draw{display:none;margin-top:16px}
+.draw.on{display:block}
+.draw .card{text-align:center}
+.draw h3{font-size:30px;color:var(--light)}
+
+footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 40px}
+
+@media print{
+  header.top,nav,.btn,.no-print,.modal,.draw{display:none!important}
+  body{background:#fff;font-size:12pt}
+  section.page{display:block!important;page-break-before:always}
+  section.page:first-of-type{page-break-before:auto}
+  .card{break-inside:avoid;border-color:#ccc}
+  .card.dark{background:#fff;color:#000;border-color:#ccc}
+  .card.dark p,.card.dark h3{color:#000}
+  textarea,input,select{border:0;border-bottom:1px solid #ccc;border-radius:0;padding:4px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><i></i>Meu Novo Eu 2027</div>
+    <div class="saved" id="saved">Salvo neste aparelho ✓</div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#inicio">Início</a>
+    <a href="#escada">A escada</a>
+    <a href="#passado">1 · Passado</a>
+    <a href="#presente">2 · Presente</a>
+    <a href="#futuro">3 · Futuro</a>
+    <a href="#pratica">Prática diária</a>
+    <a href="#dados">Meus dados</a>
+  </nav>
+  <div class="progress"><span id="bar"></span></div>
+</header>
+
+<main>
+
+<!-- INÍCIO -->
+<section class="page" id="inicio">
+  <div class="intro">
+    <p class="eyebrow">Diário de prática</p>
+    <h1>Liberte-se do passado. Escolha quem você quer ser.</h1>
+    <p style="margin-top:16px">Um ano não muda só porque o calendário virou. Levamos para o ano novo os mesmos pensamentos, as mesmas reações e as mesmas emoções. Este diário é um convite para fazer diferente, em três tempos.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><p class="eyebrow">01 · Passado</p><h3>Reconhecer</h3><p>Olhe para 2026 e encontre o padrão que se repete e a crença por trás dele.</p></div>
+    <div class="card"><p class="eyebrow">02 · Presente</p><h3>Sentir</h3><p>Volte ao coração e reúna o que desperta alegria, amor e gratidão.</p></div>
+    <div class="card"><p class="eyebrow">03 · Futuro</p><h3>Ensaiar</h3><p>Escolha como quer se sentir em 2027 e viva isso na mente antes de acontecer.</p></div>
+  </div>
+
+  <div class="card">
+    <label class="f" for="nome">Este diário pertence a</label>
+    <input type="text" id="nome" data-k="nome" placeholder="Seu nome">
+    <p class="hint">Reserve uns 15 minutos para cada parte. Não existem respostas erradas. Tudo o que você escreve fica salvo <b>só neste aparelho e navegador</b>: ninguém mais tem acesso. Para guardar uma cópia, use <a href="#dados">Meus dados</a>.</p>
+  </div>
+
+  <div class="card dark">
+    <p class="eyebrow">Inspirado em</p>
+    <h3 style="color:var(--light)">Quebrando o hábito de ser você mesmo</h3>
+    <p>As práticas deste diário se baseiam nas ideias do livro de Joe Dispenza: nossa personalidade — o jeito como pensamos, agimos e sentimos — cria nossa realidade pessoal. E o que foi aprendido pode ser desaprendido.</p>
+    <a class="btn gold" href="#escada">Começar →</a>
+  </div>
+</section>
+
+<!-- ESCADA -->
+<section class="page" id="escada">
+  <div class="intro">
+    <p class="eyebrow">Antes de começar</p>
+    <h2>Em que degrau você tem vivido?</h2>
+    <p>Cada emoção puxa a vida para um lado. Acima da linha estão as emoções elevadas; abaixo, as emoções de sobrevivência. Nenhuma é errada, mas a que domina o dia a dia molda o que percebemos, esperamos e criamos. Isso não é um teste. É um espelho.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><p class="eyebrow">Toque para marcar</p><h3>A maior parte de 2026</h3><div class="ladder" data-ladder="escada2026"></div></div>
+    <div class="card"><p class="eyebrow">Toque para marcar</p><h3>Minha escolha para 2027</h3><div class="ladder" data-ladder="escada2027"></div></div>
+  </div>
+  <div class="card">
+    <label class="f">Como foi meu dia a dia em 2026, nas minhas palavras?</label>
+    <textarea data-k="dia2026"></textarea>
+    <label class="f">Um momento deste ano em que estive nos degraus mais altos</label>
+    <textarea data-k="momentoAlto"></textarea>
+  </div>
+  <div class="grid3">
+    <div class="card"><h3>1. Reconheça</h3><p>Observe o que está sentindo, com sinceridade e sem julgamento.</p></div>
+    <div class="card"><h3>2. Suba um degrau</h3><p>Não precisa pular para a alegria. Busque o próximo degrau ao seu alcance.</p></div>
+    <div class="card"><h3>3. Volte sempre</h3><p>O estado muda ao longo do dia. Observe e faça novas escolhas.</p></div>
+  </div>
+</section>
+
+<!-- PASSADO -->
+<section class="page" id="passado">
+  <div class="intro">
+    <p class="eyebrow">Parte 1 · Passado</p>
+    <h2>Reconhecer o velho eu</h2>
+    <p>Grande parte do que pensamos e fazemos acontece no automático: programas formados por crenças que aprendemos cedo. Não dá para vê-los diretamente, mas seus efeitos aparecem no que vivemos. Onde a vida fluiu, há programas a seu favor; onde, apesar do esforço, pouco mudou, outros podem estar segurando.</p>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 1</p>
+    <h3>Seu ano no papel</h3>
+    <p>Para cada área, escreva o que fluiu e o que continuou sendo um desafio. Seja breve: a primeira resposta costuma ser a mais honesta.</p>
+    <div id="areas"></div>
+    <label class="f">Em que área tive mais dificuldade?</label>
+    <select data-k="areaDificil" id="areaDificil"></select>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 2</p>
+    <h3>A crença por trás do padrão</h3>
+    <p>Pense na área que marcou. Quais destas frases soam familiares? Uma crença familiar nem sempre é verdadeira, e um programa não define quem você é.</p>
+    <div class="checks" id="crencas"></div>
+    <label class="f">Nas minhas palavras</label>
+    <textarea data-k="crencaPropria"></textarea>
+    <label class="f">O programa antigo que deixo em 2026</label>
+    <textarea data-k="programaAntigo"></textarea>
+    <label class="f">Uma experiência deste ano que contradiz essa crença</label>
+    <textarea data-k="contradiz"></textarea>
+    <label class="f">Meu novo programa para 2027</label>
+    <textarea data-k="programaNovo" placeholder="Ex.: Estou aprendendo a confiar em mim."></textarea>
+    <p class="hint">Escolha uma frase em que consiga acreditar hoje. Em vez de “Eu sou perfeita”, experimente “Estou aprendendo a confiar em mim”. Com a repetição, ela fica familiar.</p>
+  </div>
+  <div class="row"><a class="btn gold" href="#presente">Seguir para o Presente →</a></div>
+</section>
+
+<!-- PRESENTE -->
+<section class="page" id="presente">
+  <div class="intro">
+    <p class="eyebrow">Parte 2 · Presente</p>
+    <h2>Voltar ao coração</h2>
+    <p>Você não precisa esperar a vida melhorar para se sentir bem. Quando revivemos uma lembrança com intensidade, o corpo reage como se ela estivesse acontecendo agora. Reúna aqui suas fontes de alegria: nos dias difíceis, elas ajudam a subir na escada.</p>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 3</p>
+    <h3>Suas fontes de alegria</h3>
+    <p>Pelo menos três exemplos de cada. As pequenas coisas contam tanto quanto as grandes.</p>
+    <div class="grid2">
+      <div><label class="f">Pessoas de quem recebo amor</label><textarea data-k="fPessoas"></textarea></div>
+      <div><label class="f">Momentos que eu viveria de novo</label><textarea data-k="fMomentos"></textarea></div>
+      <div><label class="f">Lugares onde sinto paz</label><textarea data-k="fLugares"></textarea></div>
+      <div><label class="f">Pequenas coisas que sempre me fazem sorrir</label><textarea data-k="fPequenas"></textarea></div>
+      <div><label class="f">Uma música, um cheiro, um sabor, um animal</label><textarea data-k="fSentidos"></textarea></div>
+      <div><label class="f">Pelo que sinto gratidão neste momento</label><textarea data-k="fGratidao"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card dark">
+    <p class="eyebrow">Prática guiada · 3 minutos</p>
+    <h3 style="color:var(--light)">Três minutos com o coração</h3>
+    <p>Em vez de tentar controlar os pensamentos num dia difícil, mude o que sente. Mão no coração, respiração lenta e uma lembrança vivida com todos os sentidos.</p>
+    <button class="btn gold" data-practice="coracao">▶ Começar a prática</button>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 4</p>
+    <h3>Três lembranças que elevam meu estado</h3>
+    <div id="lembrancas"></div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label class="f">Onde eu estava na escada antes da prática</label><select class="lvlsel" data-k="antes"></select></div>
+      <div><label class="f">Onde estou depois</label><select class="lvlsel" data-k="depois"></select></div>
+    </div>
+    <label class="f">Quando vou usar essa prática</label>
+    <div class="checks" id="quando"></div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 5</p>
+    <h3>Cartões de alegria</h3>
+    <p>Escreva uma lembrança, um nome ou um pensamento em cada cartão. Quando estiver pra baixo, sorteie um e dedique um minuto a ele.</p>
+    <div class="joy" id="joy"></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="sortear">✦ Sortear um cartão</button></div>
+    <div class="draw" id="draw"><div class="card dark"><p class="eyebrow" id="drawTag"></p><h3 id="drawText"></h3><p id="drawFeel"></p><p style="margin:12px 0 0">Feche os olhos e fique um minuto com isso.</p></div></div>
+  </div>
+  <div class="row"><a class="btn gold" href="#futuro">Seguir para o Futuro →</a></div>
+</section>
+
+<!-- FUTURO -->
+<section class="page" id="futuro">
+  <div class="intro">
+    <p class="eyebrow">Parte 3 · Futuro</p>
+    <h2>Ensaiar quem você quer ser</h2>
+    <p>A maioria das metas de ano novo é esquecida antes de fevereiro. Por trás de cada meta existe uma emoção que queremos sentir quando ela se realizar. Comece por essa emoção.</p>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 6</p>
+    <h3>Escolha sua emoção</h3>
+    <label class="f">A emoção que escolho cultivar em 2027</label>
+    <select class="lvlsel" data-k="emocao2027"></select>
+    <label class="f">Três palavras que descrevem como quero me sentir na maioria dos dias</label>
+    <input type="text" data-k="tresPalavras">
+    <p style="margin:20px 0 0;font-weight:700;color:var(--ink)">Uma terça-feira comum nesse estado</p>
+    <div class="grid3">
+      <div><label class="f">Como eu acordo</label><textarea data-k="tAcordo"></textarea></div>
+      <div><label class="f">Como falo comigo</label><textarea data-k="tFalo"></textarea></div>
+      <div><label class="f">Como reajo quando algo dá errado</label><textarea data-k="tReajo"></textarea></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f">O que baixa meu estado e quero fazer menos</label><textarea data-k="menos"></textarea></div>
+      <div><label class="f">O que eleva meu estado e quero fazer mais</label><textarea data-k="mais"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Exercício 7</p>
+    <h3>Uma intenção para cada área</h3>
+    <p>Escreva como se já fosse realidade, focando no que deseja. Em vez de “Quero menos estresse no trabalho”, escreva “Termino o trabalho às cinco e sinto orgulho do que fiz”.</p>
+    <div id="intencoes"></div>
+  </div>
+
+  <div class="card dark">
+    <p class="eyebrow">Meditação guiada · 5 minutos</p>
+    <h3 style="color:var(--light)">Sinta primeiro</h3>
+    <p>Volte ao coração, escolha uma das suas intenções e imagine que ela já aconteceu, em primeira pessoa, com todos os sentidos. O ideal é repetir todas as manhãs.</p>
+    <button class="btn gold" data-practice="sinta">▶ Começar a meditação</button>
+  </div>
+  <div class="row"><a class="btn gold" href="#pratica">Montar minha prática diária →</a></div>
+</section>
+
+<!-- PRÁTICA DIÁRIA -->
+<section class="page" id="pratica">
+  <div class="intro">
+    <p class="eyebrow">Depois do diário</p>
+    <h2>Mantenha a prática viva</h2>
+    <p>Mudar não é um evento, é um hábito novo. Bastam alguns minutos por dia. Marque o que você fez hoje.</p>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow" id="hojeTag">Hoje</p>
+    <h3>Meu ritmo diário</h3>
+    <div class="checks" id="hoje"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn small" data-practice="coracao">▶ 3 minutos com o coração</button>
+      <button class="btn small" data-practice="sinta">▶ Sinta primeiro</button>
+    </div>
+    <p style="margin:20px 0 0;font-weight:700;color:var(--ink)">Últimos 14 dias</p>
+    <div class="days" id="days"></div>
+    <label class="f">Algo pelo qual sinto gratidão hoje</label>
+    <textarea id="gratHoje"></textarea>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Para lembrar ao longo do dia</p>
+    <h3>Meu novo programa</h3>
+    <p id="lembrete" style="font-family:'EB Garamond',Georgia,serif;font-size:26px;color:var(--ink)"></p>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Compromisso</p>
+    <h3>Meu compromisso comigo em 2027</h3>
+    <textarea data-k="compromisso" placeholder="Em 2027, eu escolho…"></textarea>
+    <div class="grid2">
+      <div><label class="f">Assinatura</label><input type="text" data-k="assinatura"></div>
+      <div><label class="f">Data</label><input type="date" data-k="dataCompromisso"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="eyebrow">Acompanhe sua evolução</p>
+    <h3>Onde estou na escada?</h3>
+    <p>Volte aqui no fim de cada trimestre.</p>
+    <div class="grid2" id="trimestres"></div>
+  </div>
+</section>
+
+<!-- DADOS -->
+<section class="page" id="dados">
+  <div class="intro">
+    <p class="eyebrow">Meus dados</p>
+    <h2>Guarde e leve seu diário</h2>
+    <p>Suas respostas ficam salvas apenas neste aparelho e navegador. Nada é enviado para a internet. Se trocar de celular ou limpar o navegador, elas se perdem: por isso, faça uma cópia de vez em quando.</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Imprimir ou salvar em PDF</h3><p>Gera uma versão para imprimir com todas as suas respostas.</p><button class="btn" id="imprimir">Imprimir / PDF</button></div>
+    <div class="card"><h3>Baixar uma cópia</h3><p>Salva um arquivo com suas respostas para restaurar depois, em qualquer aparelho.</p><button class="btn" id="exportar">Baixar cópia</button></div>
+    <div class="card"><h3>Restaurar uma cópia</h3><p>Abra o arquivo que você baixou antes. Isso substitui o que está aqui.</p><button class="btn ghost" id="importarBtn">Escolher arquivo</button><input type="file" id="importar" accept=".json,application/json" hidden></div>
+    <div class="card"><h3>Apagar tudo</h3><p>Remove todas as respostas deste aparelho. Não dá para desfazer.</p><button class="btn ghost" id="apagar">Apagar respostas</button></div>
+  </div>
+</section>
+
+</main>
+
+<footer>Diário inspirado no livro <i>Quebrando o hábito de ser você mesmo</i>, de Joe Dispenza. Suas respostas ficam só neste aparelho.</footer>
+
+<!-- Practice modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="say">
+  <button class="btn ghost small close" id="mClose">Fechar ✕</button>
+  <div class="ring">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#3E3870" stroke-width="3"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#E8BC63" stroke-width="3" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+    <div class="breath"></div>
+    <div class="clock" id="clock">3:00</div>
+  </div>
+  <div class="stepno" id="stepno"></div>
+  <p class="say" id="say"></p>
+  <div class="row">
+    <button class="btn gold" id="mPlay">Iniciar</button>
+    <button class="btn ghost" id="mNext">Próximo passo →</button>
+    <button class="btn ghost" id="mSound">Som: ligado</button>
+  </div>
+</div>
+
+<script>
+(() => {
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const KEY = 'novoEu2027';
+const LEVELS = [
+  ['Paz','serenidade, confiança, plenitude'],
+  ['Alegria','encanto, leveza, vitalidade'],
+  ['Amor e gratidão','conexão, apreço, carinho'],
+  ['Aceitação','perdão, tranquilidade, acolhimento'],
+  ['Disposição','otimismo, abertura, esperança'],
+  ['Neutralidade','calma, flexibilidade, desapego'],
+  ['Coragem','eu consigo, primeiros passos, honestidade'],
+  ['Orgulho','provar o próprio valor, comparação'],
+  ['Raiva','frustração, ressentimento, culpar'],
+  ['Desejo','querer, buscar, nunca basta'],
+  ['Medo','preocupação, ansiedade, dúvida'],
+  ['Pesar','tristeza, perda, arrependimento'],
+  ['Apatia','desânimo, falta de motivação'],
+  ['Culpa e vergonha','autocondenação, não merecer, se esconder']
+];
+const AREAS = [['comigo','Relação comigo'],['relacoes','Relacionamentos'],['corpo','Corpo e saúde'],['trabalho','Trabalho e dinheiro']];
+const CRENCAS = ['Eu não sou boa o suficiente.','Eu preciso merecer o amor.','Não é seguro mostrar quem eu sou.','Sempre falta alguma coisa.','Coisas boas não duram.','Eu tenho que fazer tudo sozinha.','É demais pedir o que eu preciso.','Isso não é para pessoas como eu.'];
+const QUANDO = ['Ao acordar','Antes de visualizar minhas intenções','Ao perceber um padrão antigo se repetindo','Quando o dia ficar pesado','Antes de dormir'];
+const JOY = ['Uma pessoa','Um momento','Um lugar','Uma música','Algo que me fez rir','Algo de que me orgulho','Algo que me traz gratidão','O que eu quiser'];
+const RITMO = [['manha','De manhã: 3 minutos com o coração e leitura das intenções'],['dia','Durante o dia: repeti meu novo programa ao notar um padrão antigo'],['pesou','Quando o dia pesou: voltei a uma fonte de alegria'],['noite','À noite: anotei algo pelo qual sinto gratidão']];
+const TRIM = [['mar','Fim de março'],['jun','Fim de junho'],['set','Fim de setembro'],['dez','Fim de dezembro']];
+
+let S = {};
+try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { S = {}; }
+S.daily = S.daily || {};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let savedT;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) { alert('Não foi possível salvar neste navegador. Verifique se ele não está em modo anônimo.'); return; }
+  const el = $('#saved'); el.classList.add('on'); clearTimeout(savedT); savedT = setTimeout(() => el.classList.remove('on'), 1400);
+  progress();
+}
+
+/* ---------- build dynamic parts ---------- */
+$('#areas').innerHTML = AREAS.map(([k,n]) => `
+  <div class="area"><h3>${n}</h3>
+    <div class="grid3">
+      <div><label class="f">O que fluiu</label><textarea data-k="a_${k}_fluiu"></textarea></div>
+      <div><label class="f">Onde tive dificuldade</label><textarea data-k="a_${k}_dif"></textarea></div>
+      <div><label class="f">A emoção que mais senti aqui</label><select class="lvlsel" data-k="a_${k}_emo"></select></div>
+    </div></div>`).join('');
+$('#areaDificil').innerHTML = '<option value="">Escolha…</option>' + AREAS.map(([k,n]) => `<option value="${k}">${n}</option>`).join('');
+$('#crencas').innerHTML = CRENCAS.map((c,i) => `<label class="check"><input type="checkbox" data-k="cr_${i}"><span>${c}</span></label>`).join('');
+$('#lembrancas').innerHTML = [1,2,3].map(i => `
+  <div class="area"><h3>Lembrança ${i}</h3>
+    <div class="grid2">
+      <div><label class="f">A lembrança</label><input type="text" data-k="l${i}_nome"></div>
+      <div><label class="f">O que vejo</label><input type="text" data-k="l${i}_vejo"></div>
+      <div><label class="f">O que ouço</label><input type="text" data-k="l${i}_ouco"></div>
+      <div><label class="f">O que sinto</label><input type="text" data-k="l${i}_sinto"></div>
+    </div></div>`).join('');
+$('#quando').innerHTML = QUANDO.map((q,i) => `<label class="check"><input type="checkbox" data-k="q_${i}"><span>${q}</span></label>`).join('');
+$('#joy').innerHTML = JOY.map((j,i) => `
+  <div class="jc"><p class="eyebrow">${j}</p>
+    <textarea data-k="j${i}_txt" placeholder="Minha fonte de alegria"></textarea>
+    <input type="text" data-k="j${i}_sinto" placeholder="Como me sinto" style="margin-top:6px;font-size:14px"></div>`).join('');
+$('#intencoes').innerHTML = AREAS.map(([k,n]) => `
+  <div class="area"><h3>${n}</h3>
+    <label class="f">Minha intenção para 2027</label><textarea data-k="i_${k}"></textarea>
+    <div class="grid2">
+      <div><label class="f">Como me sinto com ela realizada</label><input type="text" data-k="i_${k}_sinto"></div>
+      <div><label class="f">Meu primeiro passo em janeiro</label><input type="text" data-k="i_${k}_passo"></div>
+    </div></div>`).join('');
+$('#trimestres').innerHTML = TRIM.map(([k,n]) => `
+  <div><label class="f">${n}</label><select class="lvlsel" data-k="t_${k}"></select>
+  <textarea data-k="t_${k}_nota" placeholder="O que percebi" style="margin-top:6px;min-height:60px"></textarea></div>`).join('');
+
+const lvlOptions = '<option value="">Escolha um degrau…</option>' +
+  LEVELS.map((l,i) => (i===7 ? '<option disabled>── ponto de virada ──</option>' : '') + `<option value="${i}">${l[0]}</option>`).join('');
+$$('select.lvlsel').forEach(s => s.innerHTML = lvlOptions);
+
+$$('[data-ladder]').forEach(box => {
+  const k = box.dataset.ladder;
+  box.innerHTML = LEVELS.map((l,i) => (i===7 ? '<div class="turn">ponto de virada</div>' : '') +
+    `<button type="button" class="lvl" data-i="${i}" aria-pressed="false"><b>${l[0]}</b><span>${l[1]}</span></button>`).join('');
+  const paint = () => box.querySelectorAll('.lvl').forEach(b => { const on = String(S[k]) === b.dataset.i; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+  box.addEventListener('click', e => { const b = e.target.closest('.lvl'); if (!b) return; S[k] = S[k] === b.dataset.i ? '' : b.dataset.i; paint(); save(); });
+  paint();
+});
+
+/* ---------- bind fields ---------- */
+$$('[data-k]').forEach(el => {
+  const k = el.dataset.k;
+  if (el.type === 'checkbox') el.checked = !!S[k]; else if (S[k] != null) el.value = S[k];
+  el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'date' ? 'change' : 'input', () => {
+    S[k] = el.type === 'checkbox' ? el.checked : el.value; save(); if (k === 'programaNovo') lembrete();
+  });
+});
+
+/* ---------- progress ---------- */
+function progress() {
+  const fields = $$('main [data-k]');
+  const done = fields.filter(f => f.type === 'checkbox' ? f.checked : String(f.value || '').trim()).length + ['escada2026','escada2027'].filter(k => S[k]).length;
+  $('#bar').style.width = Math.min(100, Math.round(done / (fields.length * 0.6) * 100)) + '%';
+}
+
+/* ---------- routing ---------- */
+function route() {
+  const id = (location.hash || '#inicio').slice(1);
+  const page = document.getElementById(id) && document.getElementById(id).classList.contains('page') ? id : 'inicio';
+  $$('section.page').forEach(p => p.classList.toggle('active', p.id === page));
+  $$('#tabs a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + page));
+  const act = $('#tabs a.active'); if (act) act.scrollIntoView({block:'nearest', inline:'center'});
+  window.scrollTo(0, 0);
+  if (page === 'pratica') { renderDaily(); lembrete(); }
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- joy draw ---------- */
+$('#sortear').addEventListener('click', () => {
+  const filled = JOY.map((j,i) => ({tag:j, txt:S[`j${i}_txt`], feel:S[`j${i}_sinto`]})).filter(c => c.txt && c.txt.trim());
+  const d = $('#draw');
+  if (!filled.length) { $('#drawTag').textContent = 'Seus cartões estão vazios'; $('#drawText').textContent = 'Escreva em pelo menos um cartão e sorteie de novo.'; $('#drawFeel').textContent = ''; }
+  else { const c = filled[Math.floor(Math.random() * filled.length)]; $('#drawTag').textContent = c.tag; $('#drawText').textContent = c.txt; $('#drawFeel').textContent = c.feel ? 'Como me sinto: ' + c.feel : ''; }
+  d.classList.add('on');
+});
+
+/* ---------- daily ---------- */
+const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0,10); };
+function renderDaily() {
+  const today = iso(new Date());
+  const t = S.daily[today] = S.daily[today] || {};
+  $('#hojeTag').textContent = 'Hoje · ' + new Date().toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+  $('#hoje').innerHTML = RITMO.map(([k,n]) => `<label class="check"><input type="checkbox" data-d="${k}" ${t[k] ? 'checked' : ''}><span>${n}</span></label>`).join('');
+  $$('#hoje input').forEach(c => c.addEventListener('change', () => { t[c.dataset.d] = c.checked; save(); days(); }));
+  const g = $('#gratHoje'); g.value = t.grat || ''; g.oninput = () => { t.grat = g.value; save(); };
+  days();
+}
+function days() {
+  const out = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const r = S.daily[iso(d)] || {};
+    const n = RITMO.filter(([k]) => r[k]).length;
+    out.push(`<div class="day" title="${n} de 4 práticas"><i class="${n ? 'p' + n : ''}"></i>${d.getDate()}/${d.getMonth() + 1}</div>`);
+  }
+  $('#days').innerHTML = out.join('');
+}
+function lembrete() {
+  $('#lembrete').textContent = (S.programaNovo && S.programaNovo.trim()) ? '“' + S.programaNovo.trim() + '”' : 'Escreva seu novo programa na parte Passado e ele aparecerá aqui.';
+}
+
+/* ---------- practice modal ---------- */
+function intentionText() {
+  const list = AREAS.map(([k]) => S['i_' + k]).filter(x => x && x.trim());
+  return list.length ? list[Math.floor(Math.random() * list.length)].trim() : '';
+}
+const PRACTICES = {
+  coracao: () => [
+    ['Feche os olhos e coloque a mão sobre o coração. Respire um pouco mais devagar do que o normal, como se o ar entrasse e saísse pelo peito.', 35],
+    ['Escolha uma das suas fontes de alegria: uma pessoa, um lugar, um momento.', 25],
+    ['Volte para esse momento. O que você vê? Quem está ao seu lado? Que sons, cheiros e sensações aparecem?', 50],
+    ['Fique nessa lembrança até sentir a emoção no corpo. Se vier um sorriso, deixe vir.', 50],
+    ['Agradeça por esse momento… e abra os olhos devagar.', 20]
+  ],
+  sinta: () => {
+    const it = intentionText();
+    return [
+      ['Feche os olhos, mão no coração. Respire devagar e volte a uma fonte de alegria até sentir a emoção no corpo.', 60],
+      [it ? 'A partir desse sentimento, traga sua intenção: “' + it + '”' : 'A partir desse sentimento, escolha uma das suas intenções para 2027.', 30],
+      ['Imagine que ela já aconteceu. Veja a cena com seus próprios olhos. Onde você está? Quem está com você? O que você ouve?', 60],
+      ['Sinta como é ser essa pessoa. Como você respira? Como está sua postura? Como você se trata? Fique um minuto inteiro nesse estado.', 75],
+      ['Agradeça como se já tivesse recebido. Traga essa sensação com você… e abra os olhos.', 25]
+    ];
+  }
+};
+let P = null, timer = null, sound = true, actx = null;
+function chime() {
+  if (!sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = 528; o.connect(g); g.connect(actx.destination);
+    const t = actx.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+    o.start(t); o.stop(t + 2.3);
+  } catch(e) {}
+}
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function paintP() {
+  const [txt] = P.steps[P.i];
+  $('#stepno').textContent = 'Passo ' + (P.i + 1) + ' de ' + P.steps.length;
+  $('#say').textContent = txt;
+  const elapsed = P.steps.slice(0, P.i).reduce((a, s) => a + s[1], 0) + P.t;
+  $('#clock').textContent = fmt(P.total - elapsed);
+  $('#arc').style.strokeDashoffset = 289 * (1 - elapsed / P.total);
+}
+function openP(name) {
+  stopP();
+  const steps = PRACTICES[name]();
+  P = { steps, i: 0, t: 0, total: steps.reduce((a, s) => a + s[1], 0) };
+  $('#mPlay').textContent = 'Iniciar'; $('#modal').classList.add('open'); $('#modal').classList.remove('running');
+  document.body.style.overflow = 'hidden'; paintP();
+}
+function stopP() { clearInterval(timer); timer = null; $('#modal').classList.remove('running'); }
+function next() {
+  if (P.i < P.steps.length - 1) { P.i++; P.t = 0; chime(); paintP(); }
+  else { stopP(); $('#stepno').textContent = 'Concluído'; $('#say').textContent = 'Que bom que você se deu esse tempo. Leve essa sensação para o seu dia.'; $('#clock').textContent = '✓'; $('#arc').style.strokeDashoffset = 0; $('#mPlay').textContent = 'Recomeçar'; P.done = true; chime(); markPractice(); }
+}
+function markPractice() { const t = S.daily[iso(new Date())] = S.daily[iso(new Date())] || {}; if (new Date().getHours() < 12) t.manha = true; save(); }
+$('#mPlay').addEventListener('click', () => {
+  if (P.done) { P.i = 0; P.t = 0; P.done = false; paintP(); }
+  if (timer) { stopP(); $('#mPlay').textContent = 'Continuar'; return; }
+  if (P.i === 0 && P.t === 0) chime();
+  $('#modal').classList.add('running'); $('#mPlay').textContent = 'Pausar';
+  timer = setInterval(() => { P.t += 1; if (P.t >= P.steps[P.i][1]) next(); else paintP(); }, 1000);
+});
+$('#mNext').addEventListener('click', () => { if (!P.done) next(); });
+$('#mSound').addEventListener('click', () => { sound = !sound; $('#mSound').textContent = 'Som: ' + (sound ? 'ligado' : 'desligado'); });
+function closeP() { stopP(); $('#modal').classList.remove('open'); document.body.style.overflow = ''; if (location.hash === '#pratica') renderDaily(); }
+$('#mClose').addEventListener('click', closeP);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').classList.contains('open')) closeP(); });
+$$('[data-practice]').forEach(b => b.addEventListener('click', () => openP(b.dataset.practice)));
+
+/* ---------- data ---------- */
+$('#imprimir').addEventListener('click', () => window.print());
+$('#exportar').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({app: KEY, savedAt: new Date().toISOString(), data: S}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'meu-diario-2027-' + iso(new Date()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('#importarBtn').addEventListener('click', () => $('#importar').click());
+$('#importar').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result); const data = j && j.app === KEY ? j.data : null;
+      if (!data || typeof data !== 'object') throw 0;
+      if (!confirm('Substituir as respostas deste aparelho pelas do arquivo?')) return;
+      localStorage.setItem(KEY, JSON.stringify(data)); location.reload();
+    } catch(err) { alert('Esse arquivo não parece ser uma cópia deste diário.'); }
+  };
+  r.readAsText(f);
+});
+$('#apagar').addEventListener('click', () => {
+  if (confirm('Apagar todas as respostas deste aparelho? Isso não pode ser desfeito.')) { localStorage.removeItem(KEY); location.hash = '#inicio'; location.reload(); }
+});
+
+progress(); route();
+})();
+</script>
+</body>
+</html>
