@@ -134,6 +134,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .modal .btn.ghost{color:var(--light);border-color:#3E3870}
 .modal .close{position:absolute;top:16px;right:16px}
 
+.seek{display:none;width:min(420px,80vw);margin:0 auto 28px;accent-color:var(--gold);height:24px}
+.modal.voice .seek{display:block}
+.modal.voice #mNext,.modal.voice #mSound{display:none}
+
 /* Random card */
 .draw{display:none;margin-top:16px}
 .draw.on{display:block}
@@ -296,7 +300,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 40px}
   </div>
 
   <div class="card dark">
-    <p class="eyebrow">Prática guiada · 3 minutos</p>
+    <p class="eyebrow">Guiada por voz · 2 minutos</p>
     <h3 style="color:var(--light)">Três minutos com o coração</h3>
     <p>Em vez de tentar controlar os pensamentos num dia difícil, mude o que sente. Mão no coração, respiração lenta e uma lembrança vivida com todos os sentidos.</p>
     <button class="btn gold" data-practice="coracao">▶ Começar a prática</button>
@@ -360,7 +364,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 40px}
   </div>
 
   <div class="card dark">
-    <p class="eyebrow">Meditação guiada · 5 minutos</p>
+    <p class="eyebrow">Guiada por voz · 3 min 35</p>
     <h3 style="color:var(--light)">Sinta primeiro</h3>
     <p>Volte ao coração, escolha uma das suas intenções e imagine que ela já aconteceu, em primeira pessoa, com todos os sentidos. O ideal é repetir todas as manhãs.</p>
     <button class="btn gold" data-practice="sinta">▶ Começar a meditação</button>
@@ -443,11 +447,14 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 40px}
   </div>
   <div class="stepno" id="stepno"></div>
   <p class="say" id="say"></p>
+  <input class="seek" type="range" id="mSeek" min="0" max="100" step="1" value="0" aria-label="Posição do áudio">
   <div class="row">
     <button class="btn gold" id="mPlay">Iniciar</button>
     <button class="btn ghost" id="mNext">Próximo passo →</button>
     <button class="btn ghost" id="mSound">Som: ligado</button>
+    <button class="btn ghost" id="mMode">Versão escrita</button>
   </div>
+  <audio id="mAudio" preload="none"></audio>
 </div>
 
 <script>
@@ -635,6 +642,15 @@ const PRACTICES = {
     ];
   }
 };
+// Recorded versions: file and length in seconds (shown before the audio loads)
+const VOICE = {
+  coracao: { src: 'meditacao-coracao.mp3', dur: 125, title: 'Três minutos com o coração',
+    say: () => 'Feche os olhos, coloque a mão sobre o coração e deixe a voz guiar você. Começa com um momento de música.' },
+  sinta: { src: 'meditacao-sinta-primeiro.mp3', dur: 215, title: 'Sinta primeiro',
+    say: () => { const it = intentionText().replace(/\.+$/, ''); return (it ? 'Sua intenção: “' + it + '”. ' : 'Escolha uma das suas intenções para 2027. ') + 'Feche os olhos e deixe a voz guiar você. Começa com um momento de música.'; } }
+};
+const FIM = 'Que bom que você se deu esse tempo. Leve essa sensação para o seu dia.';
+const audio = $('#mAudio');
 let P = null, timer = null, sound = true, actx = null;
 function chime() {
   if (!sound) return;
@@ -655,20 +671,55 @@ function paintP() {
   $('#clock').textContent = fmt(P.total - elapsed);
   $('#arc').style.strokeDashoffset = 289 * (1 - elapsed / P.total);
 }
-function openP(name) {
+function openP(name, written) {
   stopP();
-  const steps = PRACTICES[name]();
-  P = { steps, i: 0, t: 0, total: steps.reduce((a, s) => a + s[1], 0) };
-  $('#mPlay').textContent = 'Iniciar'; $('#modal').classList.add('open'); $('#modal').classList.remove('running');
-  document.body.style.overflow = 'hidden'; paintP();
+  const v = !written && VOICE[name];
+  $('#modal').classList.toggle('voice', !!v);
+  $('#mMode').textContent = v ? 'Versão escrita' : 'Ouvir com voz';
+  $('#mPlay').textContent = 'Iniciar'; $('#modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  if (v) {
+    P = { name, voice: v, say: v.say() };
+    audio.src = v.src; $('#mSeek').value = 0; paintV();
+  } else {
+    const steps = PRACTICES[name]();
+    P = { name, steps, i: 0, t: 0, total: steps.reduce((a, s) => a + s[1], 0) };
+    paintP();
+  }
 }
-function stopP() { clearInterval(timer); timer = null; $('#modal').classList.remove('running'); }
+function paintV() {
+  if (!P || !P.voice || P.done || P.failed) return;
+  const d = isFinite(audio.duration) && audio.duration ? audio.duration : P.voice.dur, t = audio.currentTime || 0;
+  $('#stepno').textContent = P.voice.title; $('#say').textContent = P.say;
+  $('#clock').textContent = fmt(d - t); $('#arc').style.strokeDashoffset = 289 * (1 - t / d);
+  $('#mSeek').max = Math.floor(d); $('#mSeek').value = t; $('#mSeek').setAttribute('aria-valuetext', fmt(t));
+}
+function finish() {
+  $('#stepno').textContent = 'Concluído'; $('#say').textContent = FIM; $('#clock').textContent = '✓';
+  $('#arc').style.strokeDashoffset = 0; $('#mPlay').textContent = 'Recomeçar'; P.done = true; markPractice();
+}
+['timeupdate','loadedmetadata','seeked'].forEach(e => audio.addEventListener(e, paintV));
+audio.addEventListener('play', () => { $('#modal').classList.add('running'); $('#mPlay').textContent = 'Pausar'; });
+audio.addEventListener('pause', () => { if (P && P.voice && !P.done) { $('#modal').classList.remove('running'); $('#mPlay').textContent = 'Continuar'; } });
+audio.addEventListener('ended', () => { $('#modal').classList.remove('running'); if (P && P.voice) finish(); });
+function voiceFailed() { if (!P || !P.voice) return; P.failed = true; $('#say').textContent = 'Não consegui tocar o áudio. Verifique sua internet e tente de novo, ou use a versão escrita.'; $('#mPlay').textContent = 'Iniciar'; }
+function toggleV() {
+  if (P.done) { P.done = false; audio.currentTime = 0; }
+  if (P.failed) { P.failed = false; audio.load(); paintV(); }
+  if (!audio.paused) { audio.pause(); return; }
+  const mine = P, pr = audio.play();
+  if (pr) pr.catch(e => { if (e.name !== 'AbortError' && P === mine) voiceFailed(); });
+}
+$('#mSeek').addEventListener('input', () => { if (P.done) { P.done = false; $('#mPlay').textContent = 'Continuar'; } audio.currentTime = +$('#mSeek').value; });
+$('#mMode').addEventListener('click', () => openP(P.name, !!P.voice));
+function stopP() { audio.pause(); clearInterval(timer); timer = null; $('#modal').classList.remove('running'); }
 function next() {
   if (P.i < P.steps.length - 1) { P.i++; P.t = 0; chime(); paintP(); }
-  else { stopP(); $('#stepno').textContent = 'Concluído'; $('#say').textContent = 'Que bom que você se deu esse tempo. Leve essa sensação para o seu dia.'; $('#clock').textContent = '✓'; $('#arc').style.strokeDashoffset = 0; $('#mPlay').textContent = 'Recomeçar'; P.done = true; chime(); markPractice(); }
+  else { stopP(); finish(); chime(); }
 }
 function markPractice() { const t = S.daily[iso(new Date())] = S.daily[iso(new Date())] || {}; if (new Date().getHours() < 12) t.manha = true; save(); }
 $('#mPlay').addEventListener('click', () => {
+  if (P.voice) { toggleV(); return; }
   if (P.done) { P.i = 0; P.t = 0; P.done = false; paintP(); }
   if (timer) { stopP(); $('#mPlay').textContent = 'Continuar'; return; }
   if (P.i === 0 && P.t === 0) chime();
