@@ -81,12 +81,21 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 
 /* Ladder */
 .ladder{display:flex;flex-direction:column;gap:4px}
-.lvl{display:flex;align-items:baseline;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink)}
-.lvl b{width:150px;flex:none}
+.lvl{display:grid;grid-template-columns:18px 1fr;column-gap:12px;line-height:1.35;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink)}
 .lvl span{font-size:14px;color:var(--muted)}
 .lvl.sel{background:var(--dark);border-color:var(--dark);color:var(--light)}
 .lvl.sel span{color:var(--lilac)}
 .turn{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-align:center;padding:6px 0;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);margin:6px 0}
+
+.lvl::before{content:'';grid-row:1/3;align-self:center;box-sizing:border-box;width:18px;height:18px;border:2px solid #B9AE9C;border-radius:5px;background:#fff}
+.lvl.sel::before{border-color:var(--gold);background:var(--gold) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%231F1B3A' stroke-width='2.4'/></svg>") center/14px no-repeat}
+.how{margin:0;padding-left:22px;color:var(--muted)}
+.how li{margin-bottom:6px}
+.how b{color:var(--ink)}
+.sum{font-family:'EB Garamond',Georgia,serif;font-size:26px;line-height:1.35;margin:0}
+.card.dark .sum{color:var(--light)}
+.sum b{color:var(--gold)}
+@media print{.card.dark .sum b{color:#000}}
 
 /* Table-ish areas */
 .area{border-top:1px solid var(--line);padding:16px 0}
@@ -202,10 +211,20 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:0 20px 40px}
     <h2>Em que degrau você tem vivido?</h2>
     <p>Cada emoção puxa a vida para um lado. Acima da linha estão as emoções elevadas; abaixo, as emoções de sobrevivência. Nenhuma é errada, mas a que domina o dia a dia molda o que percebemos, esperamos e criamos. Isso não é um teste. É um espelho.</p>
   </div>
-  <div class="grid2">
-    <div class="card"><p class="eyebrow">Toque para marcar</p><h3>A maior parte de 2026</h3><div class="ladder" data-ladder="escada2026"></div></div>
-    <div class="card"><p class="eyebrow">Toque para marcar</p><h3>Minha escolha para 2027</h3><div class="ladder" data-ladder="escada2027"></div></div>
+  <div class="card">
+    <h3>Como preencher</h3>
+    <ol class="how">
+      <li>Em <b>A maior parte de 2026</b>, toque nas emoções que você mais viveu este ano.</li>
+      <li>Em <b>Minha escolha para 2027</b>, toque nas emoções que quer viver mais no ano novo.</li>
+      <li>Pode marcar <b>mais de uma</b> em cada lista. Para desmarcar, toque de novo.</li>
+    </ol>
+    <p class="hint"><b>O que é o ponto de virada?</b> É a linha entre as emoções de sobrevivência e as emoções elevadas. A primeira emoção acima dela é a <b>Coragem</b>: quando você pensa “eu consigo” e dá um primeiro passo, já começou a virar.</p>
   </div>
+  <div class="grid2">
+    <div class="card"><p class="eyebrow">Marque uma ou mais</p><h3>A maior parte de 2026</h3><div class="ladder" data-ladder="escada2026"></div></div>
+    <div class="card"><p class="eyebrow">Marque uma ou mais</p><h3>Minha escolha para 2027</h3><div class="ladder" data-ladder="escada2027"></div></div>
+  </div>
+  <div class="card dark"><p class="eyebrow">Meu caminho</p><p class="sum" id="resumo" aria-live="polite"></p></div>
   <div class="card">
     <label class="f">Como foi meu dia a dia em 2026, nas minhas palavras?</label>
     <textarea data-k="dia2026"></textarea>
@@ -461,6 +480,8 @@ const TRIM = [['mar','Fim de março'],['jun','Fim de junho'],['set','Fim de sete
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { S = {}; }
 S.daily = S.daily || {};
+// Each ladder holds a list of steps; earlier versions saved a single one.
+['escada2026','escada2027'].forEach(k => { S[k] = (Array.isArray(S[k]) ? S[k] : S[k] ? [String(S[k])] : []).filter(i => LEVELS[i]); });
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -514,10 +535,19 @@ $$('[data-ladder]').forEach(box => {
   const k = box.dataset.ladder;
   box.innerHTML = LEVELS.map((l,i) => (i===7 ? '<div class="turn">ponto de virada</div>' : '') +
     `<button type="button" class="lvl" data-i="${i}" aria-pressed="false"><b>${l[0]}</b><span>${l[1]}</span></button>`).join('');
-  const paint = () => box.querySelectorAll('.lvl').forEach(b => { const on = String(S[k]) === b.dataset.i; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
-  box.addEventListener('click', e => { const b = e.target.closest('.lvl'); if (!b) return; S[k] = S[k] === b.dataset.i ? '' : b.dataset.i; paint(); save(); });
+  const paint = () => box.querySelectorAll('.lvl').forEach(b => { const on = S[k].includes(b.dataset.i); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
+  box.addEventListener('click', e => { const b = e.target.closest('.lvl'); if (!b) return; const i = b.dataset.i; S[k] = S[k].includes(i) ? S[k].filter(x => x !== i) : [...S[k], i].sort((x, y) => x - y); paint(); resumo(); save(); });
   paint();
 });
+
+function resumo() {
+  const names = k => { const n = S[k].map(i => `<b>${LEVELS[i][0]}</b>`); return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0]; };
+  const a = names('escada2026'), b = names('escada2027');
+  $('#resumo').innerHTML = !a && !b ? 'Marque suas emoções nas duas listas e seu caminho aparece aqui.'
+    : (a ? `Em 2026, vivi mais em ${a}.` : 'Falta marcar o que você mais viveu em 2026.') + '<br>' +
+      (b ? `Em 2027, escolho viver em ${b}.` : 'Falta marcar sua escolha para 2027.');
+}
+resumo();
 
 /* ---------- bind fields ---------- */
 $$('[data-k]').forEach(el => {
@@ -531,7 +561,7 @@ $$('[data-k]').forEach(el => {
 /* ---------- progress ---------- */
 function progress() {
   const fields = $$('main [data-k]');
-  const done = fields.filter(f => f.type === 'checkbox' ? f.checked : String(f.value || '').trim()).length + ['escada2026','escada2027'].filter(k => S[k]).length;
+  const done = fields.filter(f => f.type === 'checkbox' ? f.checked : String(f.value || '').trim()).length + ['escada2026','escada2027'].filter(k => S[k].length).length;
   $('#bar').style.width = Math.min(100, Math.round(done / (fields.length * 0.6) * 100)) + '%';
 }
 
